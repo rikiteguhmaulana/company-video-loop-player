@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Video Loop Player</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-display">
+  <!-- Main Application Shell -->
+  <div id="app" class="app">
+
+    <!-- Video Stage (Fullscreen in Display Mode, Preview Box in Admin Mode) -->
+    <section id="videoStage" class="video-stage" aria-label="Pemutar Video">
+      <video
+        id="companyVideo"
+        class="video-element"
+        autoplay
+        loop
+        playsinline
+        preload="auto"
+      ></video>
+
+      <!-- Autoplay Blocked / Start Playback Overlay -->
+      <div id="playOverlay" class="stage-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="playOverlayTitle">
+        <div class="overlay-card">
+          <h1 id="playOverlayTitle" class="overlay-title">Pemutaran Video Siap</h1>
+          <p id="playOverlayMessage" class="overlay-message">
+            Browser TV memblokir pemutaran otomatis dengan suara. Tekan tombol OK pada remote untuk memulai.
+          </p>
+          <div class="overlay-actions">
+            <button id="overlayPlayBtn" type="button" class="btn btn-primary btn-xl" data-focusable="overlay">
+              MULAI PUTAR
+            </button>
+            <button id="overlayAdminBtn" type="button" class="btn btn-secondary btn-lg" data-focusable="overlay">
+              BUKA PENGATURAN
+            </button>
+          </div>
+          <p class="overlay-hint">Pintasan Remote / Keyboard: OK untuk Putar &bull; S / ESC / Tombol Merah untuk Admin Mode</p>
+        </div>
+      </div>
+
+      <!-- Loading Indicator (shown briefly while buffering initial frame) -->
+      <div id="loadingOverlay" class="stage-overlay hidden" aria-live="polite">
+        <div class="overlay-card overlay-card-compact">
+          <div class="loading-bar" aria-hidden="true"></div>
+          <h2 id="loadingTitle" class="overlay-title">Memuat Video Perusahaan...</h2>
+          <p id="loadingDetail" class="overlay-message">Menghubungkan ke sumber video.</p>
+          <div class="overlay-actions">
+            <button id="loadingAdminBtn" type="button" class="btn btn-secondary btn-lg">
+              BUKA PENGATURAN
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Overlay (No infinite reload loop) -->
+      <div id="errorOverlay" class="stage-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle">
+        <div class="overlay-card overlay-card-error">
+          <div class="error-badge">GANGGUAN PEMUTARAN VIDEO</div>
+          <h2 id="errorTitle" class="overlay-title">Video Gagal Dimuat</h2>
+          <p id="errorMessage" class="overlay-message">
+            Tidak dapat memutar video dari sumber yang dikonfigurasi.
+          </p>
+          <p id="errorDetail" class="error-detail"></p>
+          <div class="overlay-actions">
+            <button id="errorRetryBtn" type="button" class="btn btn-primary btn-lg" data-focusable="error">
+              COBA LAGI
+            </button>
+            <button id="errorAdminBtn" type="button" class="btn btn-secondary btn-lg" data-focusable="error">
+              BUKA PENGATURAN
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invisible Corner Hotspot in Display Mode for LG Magic Remote Pointer -->
+      <button
+        id="cornerAdminTrigger"
+        type="button"
+        class="corner-trigger"
+        title="Buka Pengaturan (Admin Mode)"
+        aria-label="Buka Pengaturan Admin Mode"
+      ></button>
+
+      <!-- Temporary Non-Intrusive Toast Notification -->
+      <div id="statusToast" class="status-toast hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- Admin Mode Panel -->
+    <main id="adminPanel" class="admin-panel" aria-label="Pengaturan Company Video Loop Player">
+      <header class="admin-header">
+        <div class="admin-brand">
+          <span class="mode-badge">ADMIN MODE</span>
+          <h1 class="admin-title">Company Video Loop Player</h1>
+          <p class="admin-subtitle">Digital Signage &mdash; LG 55UR7500PSC (webOS 23)</p>
+        </div>
+        <div class="admin-header-meta">
+          <span id="networkBadge" class="pill pill-online">ONLINE</span>
+          <button id="headerStartBtn" type="button" class="btn btn-primary btn-lg" data-focusable="admin">
+            MULAI PUTAR
+          </button>
+        </div>
+      </header>
+
+      <div class="admin-grid">
+        <!-- Left Column: Configuration Form -->
+        <section class="panel-card config-card" aria-labelledby="configHeading">
+          <h2 id="configHeading" class="card-title">Pengaturan Sumber Video</h2>
+
+          <div class="source-tabs" role="radiogroup" aria-label="Pilih Sumber Video Aktif">
+            <label class="source-option" for="sourceTypeGdrive">
+              <input type="radio" id="sourceTypeGdrive" name="sourceType" value="gdrive" checked data-focusable="admin">
+              <span class="source-option-label">Google Drive (Default)</span>
+            </label>
+            <label class="source-option" for="sourceTypeDirect">
+              <input type="radio" id="sourceTypeDirect" name="sourceType" value="direct" data-focusable="admin">
+              <span class="source-option-label">URL MP4 Langsung</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="gdriveUrlInput" class="form-label">URL Google Drive</label>
+            <input
+              id="gdriveUrlInput"
+              type="url"
+              class="form-input"
+              placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing"
+              autocomplete="off"
+              spellcheck="false"
+              data-focusable="admin"
+            >
+            <p class="form-help">
+              Pastikan akses file Google Drive disetel ke <strong>Anyone with the link (Viewer)</strong>.
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label for="directUrlInput" class="form-label">URL MP4 Langsung (Alternatif Hosting)</label>
+            <input
+              id="directUrlInput"
+              type="url"
+              class="form-input"
+              placeholder="https://domain-anda.com/video-perusahaan.mp4"
+              autocomplete="off"
+              spellcheck="false"
+              data-focusable="admin"
+            >
+            <p class="form-help">
+              Gunakan tautan MP4 langsung (codec H.264) dari Cloudflare R2, GitHub Release, atau CDN jika Google Drive dibatasi.
+            </p>
+          </div>
+
+          <div class="toggle-grid">
+            <label class="toggle-box" for="autoplayCheckbox">
+              <input id="autoplayCheckbox" type="checkbox" class="toggle-input" checked data-focusable="admin">
+              <span class="toggle-text">
+                <strong>Autoplay saat Dibuka</strong>
+                <small>Otomatis memutar video ketika halaman dimuat</small>
+              </span>
+            </label>
+
+            <label class="toggle-box" for="muteCheckbox">
+              <input id="muteCheckbox" type="checkbox" class="toggle-input" data-focusable="admin">
+              <span class="toggle-text">
+                <strong>Mode Bisu (Mute)</strong>
+                <small id="muteStateHint">Suara aktif (Unmute)</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="action-bar">
+            <button id="saveBtn" type="button" class="btn btn-secondary btn-lg" data-focusable="admin">
+              SIMPAN
+            </button>
+            <button id="testVideoBtn" type="button" class="btn btn-accent btn-lg" data-focusable="admin">
+              TEST VIDEO
+            </button>
+            <button id="startDisplayBtn" type="button" class="btn btn-primary btn-lg" data-focusable="admin">
+              MULAI PUTAR
+            </button>
+          </div>
+
+          <div id="formFeedback" class="form-feedback hidden" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- Right Column: Video Preview & Live Status -->
+        <section class="panel-card status-card" aria-labelledby="statusHeading">
+          <div class="status-card-header">
+            <h2 id="statusHeading" class="card-title">Pratinjau &amp; Status Video</h2>
+            <button id="quickMuteBtn" type="button" class="btn btn-outline btn-md" data-focusable="admin">
+              SUARA: AKTIF
+            </button>
+          </div>
+
+          <!-- Placeholder where videoStage docks visually in Admin Mode -->
+          <div id="previewMount" class="preview-mount"></div>
+
+          <div class="status-grid" aria-live="polite">
+            <div class="status-item">
+              <span class="status-label">Status Pemutaran</span>
+              <span id="statusPlayback" class="status-value">Menyiapkan...</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Sumber Aktif</span>
+              <span id="statusSourceType" class="status-value">Google Drive</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Resolusi &amp; Durasi</span>
+              <span id="statusMediaInfo" class="status-value">-</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Jumlah Loop</span>
+              <span id="statusLoopCount" class="status-value">0</span>
+            </div>
+            <div class="status-item status-item-wide">
+              <span class="status-label">URL Streaming Aktif</span>
+              <span id="statusResolvedUrl" class="status-value status-mono">-</span>
+            </div>
+            <div class="status-item status-item-wide">
+              <span class="status-label">Informasi / Pesan Error</span>
+              <span id="statusMessage" class="status-value">Siap diuji atau diputar.</span>
+            </div>
+          </div>
+
+          <div class="shortcut-bar">
+            <span><strong>S / ESC / Merah</strong>: Pindah Mode</span>
+            <span><strong>F</strong>: Layar Penuh</span>
+            <span><strong>M</strong>: Mute / Unmute</span>
+            <span><strong>Panah + OK</strong>: Navigasi Remote TV</span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
