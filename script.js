@@ -9,21 +9,24 @@
   // --------------------------------------------------------------------------
   // Constants & Default Company Configuration
   // --------------------------------------------------------------------------
-  var STORAGE_KEY = "company_video_loop_player_config_v1";
+  var STORAGE_KEY = "company_video_loop_player_config_v2";
 
+  var DEFAULT_DIRECT_URL =
+    "https://github.com/rikiteguhmaulana/company-video-loop-player/releases/download/V.1/Video-perusahaan.mp4";
   var DEFAULT_GDRIVE_URL =
     "https://drive.google.com/file/d/1F7uNGcXOXQ3OPBhQpn7f1Tbv-pd5wmFb/view?usp=sharing";
   var DEFAULT_GDRIVE_FILE_ID = "1F7uNGcXOXQ3OPBhQpn7f1Tbv-pd5wmFb";
 
   var DEFAULT_CONFIG = {
-    sourceType: "gdrive", // "gdrive" | "direct"
+    sourceType: "direct", // "direct" | "gdrive"
+    directUrl: DEFAULT_DIRECT_URL,
     gdriveUrl: DEFAULT_GDRIVE_URL,
-    directUrl: "",
     autoplay: true,
     muted: false
   };
 
   var LOAD_TIMEOUT_MS = 25000;
+  var TOKEN_REFRESH_COOLDOWN_MS = 60000;
 
   // LG webOS TV Remote KeyCodes
   var TV_KEYS = {
@@ -109,11 +112,12 @@
     candidates: [],
     candidateIndex: 0,
     activeUrl: "",
-    activeSourceLabel: "Google Drive",
+    activeSourceLabel: "Direct MP4",
     isLoaded: false,
     hasError: false,
     loopCount: 0,
     lastTime: 0,
+    lastTokenRefreshAt: 0,
     loadTimer: null,
     toastTimer: null,
     loadSessionId: 0
@@ -145,7 +149,7 @@
           if (typeof parsed.gdriveUrl === "string" && parsed.gdriveUrl.trim() !== "") {
             cfg.gdriveUrl = parsed.gdriveUrl.trim();
           }
-          if (typeof parsed.directUrl === "string") {
+          if (typeof parsed.directUrl === "string" && parsed.directUrl.trim() !== "") {
             cfg.directUrl = parsed.directUrl.trim();
           }
           if (typeof parsed.autoplay === "boolean") {
@@ -466,7 +470,7 @@
     sourceTypeGdrive.checked = state.config.sourceType === "gdrive";
     sourceTypeDirect.checked = state.config.sourceType === "direct";
     gdriveUrlInput.value = state.config.gdriveUrl || DEFAULT_GDRIVE_URL;
-    directUrlInput.value = state.config.directUrl || "";
+    directUrlInput.value = state.config.directUrl || DEFAULT_DIRECT_URL;
     autoplayCheckbox.checked = !!state.config.autoplay;
     muteCheckbox.checked = !!state.config.muted;
     syncSourceOptionStyles();
@@ -1019,6 +1023,21 @@
     if (!videoEl.getAttribute("src")) {
       return;
     }
+
+    // If video had already loaded & played cleanly (e.g. GitHub Release signed URL expired after ~1h),
+    // perform a single guarded stream refresh (never an infinite reload loop)
+    var now = Date.now();
+    if (
+      state.isLoaded &&
+      state.config.sourceType === "direct" &&
+      navigator.onLine !== false &&
+      now - state.lastTokenRefreshAt > TOKEN_REFRESH_COOLDOWN_MS
+    ) {
+      state.lastTokenRefreshAt = now;
+      loadAndPlay(state.config, { forcePlay: true });
+      return;
+    }
+
     var errObj = videoEl.error;
     var mediaCode = errObj && errObj.code ? errObj.code : 0;
     handleCandidateFailure(state.loadSessionId, videoEl.autoplay, {

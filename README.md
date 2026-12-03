@@ -22,8 +22,8 @@ company-video-loop-player/
 
 - **Display Mode (Digital Signage)**: Tampilan layar penuh (*fullscreen*), latar belakang hitam murni, `object-fit: contain`, tanpa margin, tanpa scrollbar, tanpa tombol permanen, dan *infinite loop* (`loop` HTML5 + fallback event `ended`).
 - **Admin Mode**: Panel pengaturan minimalis beresolusi 1920 × 1080 yang mudah dibaca dari jarak jauh dan dapat dinavigasi menggunakan tombol arah + OK pada remote TV LG.
-- **Sumber Video Perusahaan Default**: URL Google Drive perusahaan (`1F7uNGcXOXQ3OPBhQpn7f1Tbv-pd5wmFb`) langsung dimuat secara default saat halaman pertama kali dibuka tanpa meminta input ulang.
-- **Alternatif Direct MP4 URL**: Mendukung sumber video MP4 (H.264 + AAC) langsung dari layanan hosting lain jika Google Drive membatasi streaming.
+- **Sumber Video Perusahaan Default**: URL MP4 langsung dari GitHub Release (`https://github.com/rikiteguhmaulana/company-video-loop-player/releases/download/V.1/Video-perusahaan.mp4`) langsung dimuat secara default saat halaman pertama kali dibuka tanpa perlu mengetik ulang URL di TV.
+- **Dukungan URL MP4 Lain & Google Drive (Opsional)**: Mendukung penggantian URL MP4 langsung lain atau Google Drive melalui Admin Mode.
 - **Penyimpanan LocalStorage**: URL video, pilihan sumber, pengaturan *autoplay*, dan *mute/unmute* otomatis tersimpan di browser TV meskipun browser ditutup atau TV dimatikan.
 - **Fallback Kebijakan Autoplay & Fullscreen**: Jika browser TV memblokir autoplay dengan suara, tombol besar **MULAI PUTAR** akan muncul agar pengguna cukup menekan **OK** satu kali tanpa mematikan suara secara permanen.
 - **Penanganan Error Jelas (Tanpa Reload Berulang)**: Menampilkan pesan kesalahan spesifik (URL tidak valid, akses Google Drive diblokir/belum publik, format tidak didukung, autoplay diblokir, internet terputus, atau video gagal dimuat) tanpa melakukan reload halaman secara terus-menerus.
@@ -159,8 +159,8 @@ https://USERNAME_ANDA.github.io/company-video-loop-player/
 
 ### Langkah Pengaturan di Admin Mode
 1. Pilih sumber video aktif:
-   - **Google Drive (Default)**: Sudah terisi otomatis dengan URL video perusahaan.
-   - **URL MP4 Langsung**: Pilih opsi ini lalu masukkan tautan langsung file MP4 (H.264) apabila Google Drive tidak dapat di-stream langsung.
+   - **URL MP4 Langsung (Default)**: Sudah terisi otomatis dengan tautan GitHub Release `Video-perusahaan.mp4`.
+   - **Google Drive (Opsional)**: Tersedia sebagai opsi tambahan jika ingin menguji tautan Google Drive.
 2. Atur opsi **Autoplay saat Dibuka** dan **Mode Bisu (Mute / Unmute)** sesuai kebutuhan ruangan.
 3. Klik **SIMPAN** untuk menyimpan konfigurasi ke `LocalStorage`.
 4. Klik **TEST VIDEO** untuk memastikan video berhasil dimuat dan memeriksa resolusi/durasi pada panel **Status Video**.

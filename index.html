@@ -110,18 +110,34 @@
           <h2 id="configHeading" class="card-title">Pengaturan Sumber Video</h2>
 
           <div class="source-tabs" role="radiogroup" aria-label="Pilih Sumber Video Aktif">
-            <label class="source-option" for="sourceTypeGdrive">
-              <input type="radio" id="sourceTypeGdrive" name="sourceType" value="gdrive" checked data-focusable="admin">
-              <span class="source-option-label">Google Drive (Default)</span>
-            </label>
             <label class="source-option" for="sourceTypeDirect">
-              <input type="radio" id="sourceTypeDirect" name="sourceType" value="direct" data-focusable="admin">
-              <span class="source-option-label">URL MP4 Langsung</span>
+              <input type="radio" id="sourceTypeDirect" name="sourceType" value="direct" checked data-focusable="admin">
+              <span class="source-option-label">URL MP4 Langsung (Default)</span>
+            </label>
+            <label class="source-option" for="sourceTypeGdrive">
+              <input type="radio" id="sourceTypeGdrive" name="sourceType" value="gdrive" data-focusable="admin">
+              <span class="source-option-label">Google Drive (Opsional)</span>
             </label>
           </div>
 
           <div class="form-group">
-            <label for="gdriveUrlInput" class="form-label">URL Google Drive</label>
+            <label for="directUrlInput" class="form-label">URL MP4 Langsung (Default GitHub Release)</label>
+            <input
+              id="directUrlInput"
+              type="url"
+              class="form-input"
+              placeholder="https://github.com/rikiteguhmaulana/company-video-loop-player/releases/download/V.1/Video-perusahaan.mp4"
+              autocomplete="off"
+              spellcheck="false"
+              data-focusable="admin"
+            >
+            <p class="form-help">
+              Sumber default menggunakan tautan langsung MP4 (codec H.264) dari GitHub Release.
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label for="gdriveUrlInput" class="form-label">URL Google Drive (Opsional)</label>
             <input
               id="gdriveUrlInput"
               type="url"
@@ -132,23 +148,7 @@
               data-focusable="admin"
             >
             <p class="form-help">
-              Pastikan akses file Google Drive disetel ke <strong>Anyone with the link (Viewer)</strong>.
-            </p>
-          </div>
-
-          <div class="form-group">
-            <label for="directUrlInput" class="form-label">URL MP4 Langsung (Alternatif Hosting)</label>
-            <input
-              id="directUrlInput"
-              type="url"
-              class="form-input"
-              placeholder="https://domain-anda.com/video-perusahaan.mp4"
-              autocomplete="off"
-              spellcheck="false"
-              data-focusable="admin"
-            >
-            <p class="form-help">
-              Gunakan tautan MP4 langsung (codec H.264) dari Cloudflare R2, GitHub Release, atau CDN jika Google Drive dibatasi.
+              Catatan: Google Drive membatasi streaming langsung untuk file &gt;100 MB (CORP/virus scan).
             </p>
           </div>
 
@@ -204,7 +204,7 @@
             </div>
             <div class="status-item">
               <span class="status-label">Sumber Aktif</span>
-              <span id="statusSourceType" class="status-value">Google Drive</span>
+              <span id="statusSourceType" class="status-value">Direct MP4</span>
             </div>
             <div class="status-item">
               <span class="status-label">Resolusi &amp; Durasi</span>
